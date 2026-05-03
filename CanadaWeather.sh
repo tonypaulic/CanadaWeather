@@ -427,7 +427,7 @@ case $AIR_QUALITY in
 	0|1|2|3) 	AIR_QUALITY_TEXT="Low Risk" ;;
 	4|5|6)   	AIR_QUALITY_TEXT="<span foreground=\"yellow\">Moderate Risk</span>" ;;
 	7|8|9|10) 	AIR_QUALITY_TEXT="<span foreground=\"pink\">High Risk</span>" ;;
-	*)			AIR_QUALITY_TEXT="<span foreground=\"red\">Very High Risk</span>" ;;
+	*)			AIR_QUALITY_TEXT="" ;;
 esac
 
 # Calculate Humidex
@@ -492,13 +492,13 @@ Feels Like:\t${FEELS_LIKE}"
 TOOLTIP="${TOOLTIP}
 
 Air Quality:\t${AIR_QUALITY}   <small>( ${AIR_QUALITY_TEXT} )</small>
-Humidity:\t\t${HUMIDITY}
-Pressure:\t\t${PRESSURE}
-Visibility:\t\t${VISIBILITY}
+Humidity:\t${HUMIDITY}
+Pressure:\t${PRESSURE}
+Visibility:\t${VISIBILITY}
 Wind:\t\t${WIND}
 
-Sunrise:\t\t${SUNRISE}
-Sunset:\t\t${SUNSET}
+Sunrise:\t${SUNRISE}
+Sunset:\t${SUNSET}
 
 Moon Phase:\t${MOON_PHASE}
 $LINE"
@@ -518,8 +518,8 @@ Source: Weather and Climate Change Canada (weather.gc.ca)</i></small>"
 
 # Output in xfce4-genmon-plugin format
 echo "<icon>${LINUX_ICON}</icon>"
-echo "<iconclick>xfce-open $WEB_URL</iconclick>"
-echo "<txt>${TEMPERATURE_ROUNDED} °C</txt>"
+echo "<iconclick>exo-open $WEB_URL</iconclick>"
+echo "<txt>${TEMPERATURE_ROUNDED} °C  </txt>"
 echo -e "<tool>${TOOLTIP}</tool>"
 echo "<css>.genmon_imagebutton image {-gtk-icon-transform: scale(1.4);}</css>"
 
