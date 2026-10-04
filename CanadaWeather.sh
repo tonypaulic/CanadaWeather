@@ -30,7 +30,7 @@ OS_TYPE=$(detect_os)
 # Platform-specific date command wrapper for parsing dates
 parse_date_to_epoch() {
     local date_string="$1"
-    
+
     if [ "$OS_TYPE" = "linux" ]; then
         date --date "$date_string" +%s 2>/dev/null
     else
@@ -45,7 +45,7 @@ parse_date_to_epoch() {
 # Platform-specific date command for formatting time
 format_time() {
     local time_24h="$1"
-    
+
     if [ "$OS_TYPE" = "linux" ]; then
         date -d "$time_24h today" +"%-l:%M %P" 2>/dev/null
     else
@@ -59,7 +59,7 @@ format_time() {
 convert_to_linux_icon() {
     local icon_code=$1
     local is_night=$2
-    
+
     case $icon_code in
         00|01|30|31)  # Clear/Sunny
             if [ "$is_night" = "true" ]; then
@@ -112,14 +112,14 @@ convert_to_linux_icon() {
 is_nighttime() {
     local sunrise_time=$1
     local sunset_time=$2
-    
+
     # Get current time in seconds since epoch
     local current_seconds=$(date +%s)
-    
+
     # Convert sunrise and sunset to seconds since epoch (today's date)
     local sunrise_seconds
     local sunset_seconds
-    
+
     if [ "$OS_TYPE" = "linux" ]; then
         local today=$(date +%Y-%m-%d)
         sunrise_seconds=$(date -d "$today $sunrise_time" +%s 2>/dev/null)
@@ -143,13 +143,13 @@ is_nighttime() {
             if (ampm == "am" && h == 12) h = 0;
             printf "%02d:%02d", h, m;
         }')
-        
+
         # Get today's date and construct full datetime strings
         local today=$(date +%Y%m%d)
         sunrise_seconds=$(date -j -f "%Y%m%d%H:%M" "${today}${sunrise_24h}" +%s 2>/dev/null)
         sunset_seconds=$(date -j -f "%Y%m%d%H:%M" "${today}${sunset_24h}" +%s 2>/dev/null)
     fi
-    
+
     # If conversion failed, fall back to simple hour check
     if [ -z "$sunrise_seconds" ] || [ -z "$sunset_seconds" ]; then
         local hour=$(date +%H)
@@ -160,7 +160,7 @@ is_nighttime() {
         fi
         return
     fi
-    
+
     # Check if current time is before sunrise or after sunset
     if [ $current_seconds -lt $sunrise_seconds ] || [ $current_seconds -gt $sunset_seconds ]; then
         echo "true"
@@ -173,15 +173,15 @@ is_nighttime() {
 calculate_humidex() {
     local temp=$1
     local dewpoint=$2
-    
+
     # Calculate vapor pressure from dewpoint (in kPa)
     local e=$(echo "scale=4; 6.11 * e(5417.7530 * ((1/273.16) - (1/(273.15 + $dewpoint))))" | bc -l)
-    
+
     # Convert to kPa and calculate humidex
     local e_kpa=$(echo "scale=4; $e / 10" | bc -l)
     local h=$(echo "scale=2; 0.5555 * ($e_kpa - 1.0)" | bc -l)
     local humidex=$(echo "scale=1; $temp + $h" | bc -l)
-    
+
     echo "$humidex"
 }
 
@@ -204,7 +204,7 @@ get_feels_like() {
     local humidex=$3
 	local final
     local rounded
-    
+
 	 # Determine which value to use
     if [ "$(is_winter_month)" = "true" ]; then
         # Winter months: use wind chill if available
@@ -264,7 +264,7 @@ calculate_moon_phase() {
 get_moon_phase_name() {
     local phase=$(echo "scale=2; $1 / 100" | bc -l)
     local phase_pct=$(echo "scale=2; $phase * 100" | bc -l)
-    
+
     # Calculate illumination percentage
     # Illumination is 0% at new moon, 100% at full moon
     local illumination
@@ -273,9 +273,9 @@ get_moon_phase_name() {
     else
         illumination=$(echo "scale=0; (1 - $phase) * 200" | bc)
     fi
-    
+
     MOON_ILLUMINATION="${illumination%.*}"
-    
+
     if (( $(echo "$phase_pct < 6.25" | bc -l) )); then
         echo "🌑 New Moon   <small><span foreground=\"#333333\">( $MOON_ILLUMINATION% illumination )</span></small>"
     elif (( $(echo "$phase_pct < 18.75" | bc -l) )); then
@@ -303,8 +303,12 @@ get_sun_times() {
 	DATA=$(curl -s "https://weather.gc.ca/en/location/index.html?coords=${LAT},${LON}")
 
 	# 1. Extract raw 24-hour times (BSD-compatible sed)
-	RAW_SUNRISE=$(echo "$DATA" | sed -n 's/.*Sunrise:<\/dt><dd[^>]*>\([0-9][0-9]*:[0-9][0-9]\).*/\1/p')
-	RAW_SUNSET=$(echo "$DATA" | sed -n 's/.*Sunset:<\/dt><dd[^>]*>\([0-9][0-9]*:[0-9][0-9]\).*/\1/p')
+	RAW_SUNRISE=$(printf '%s\n' "$DATA" \
+		| grep -o 'Sunrise:</dt><dd[^>]*>[0-9][0-9]*:[0-9][0-9]' \
+		| head -n 1 | grep -o '[0-9][0-9]*:[0-9][0-9]$')
+	RAW_SUNSET=$(printf '%s\n' "$DATA" \
+		| grep -o 'Sunset:</dt><dd[^>]*>[0-9][0-9]*:[0-9][0-9]' \
+		| head -n 1 | grep -o '[0-9][0-9]*:[0-9][0-9]$')
 
 	# 2. Convert to human-readable format
 	SUNRISE=$(format_time "$RAW_SUNRISE")
@@ -314,7 +318,7 @@ get_sun_times() {
 # Function to get moon phase information
 get_moon_phase() {
     local phase=$(calculate_moon_phase)
-    
+
     if [ -n "$phase" ]; then
         MOON_PHASE=$(get_moon_phase_name "$phase")
     else
@@ -343,7 +347,7 @@ WATCHES_ALERTS_TITLE=$(echo "$FORECAST_XML" | awk -F'[<>]' '
     if (match($3, /YELLOW|ORANGE|RED/)) {
         # 1. Capture the color name found
         color_name = substr($3, RSTART, RLENGTH);
-        
+
         # 2. Map color name to Hex
         if (color_name == "RED") hex = "#FF0000";
         else if (color_name == "ORANGE") hex = "#FFA500";
@@ -352,11 +356,11 @@ WATCHES_ALERTS_TITLE=$(echo "$FORECAST_XML" | awk -F'[<>]' '
         # 3. Process the text segment
         split($3, a, ",");
         text_out = a[1];
-        
+
         # 4. REMOVE the color name and extra spaces from the output text
         gsub(color_name, "", text_out);
         gsub(/^[ \t]+|[ \t]+$/, "", text_out);
-        
+
         # 5. Output the clean text wrapped in Pango
         printf "<span foreground=\"%s\">%s</span>\n", hex, text_out;
     }
@@ -364,10 +368,10 @@ WATCHES_ALERTS_TITLE=$(echo "$FORECAST_XML" | awk -F'[<>]' '
 
 # Extract the Current Conditions entry
 CURRENT_CONDITIONS=$(echo "$FORECAST_XML" | \
-  awk '/<entry>/ {flag=1; entry=""} 
-       flag {entry=entry $0 "\n"} 
+  awk '/<entry>/ {flag=1; entry=""}
+       flag {entry=entry $0 "\n"}
        /<\/entry>/ && flag {
-         if (entry ~ /Current Conditions/) print entry; 
+         if (entry ~ /Current Conditions/) print entry;
          flag=0
        }')
 
@@ -475,9 +479,9 @@ fi
 while [ ${#DAY_FORECASTS[@]} -lt 5 ]; do	# get the next 5 summary entries
     forecast=$(echo "$ALL_FORECASTS" | sed -n "${line_num}p")
     DAY_FORECASTS+=("$forecast\n")
-    
+
     line_num=$((line_num + 1))
-    
+
     # Safety break to avoid infinite loop
     if [ $line_num -gt 20 ]; then
         break
@@ -492,13 +496,13 @@ Feels Like:\t${FEELS_LIKE}"
 TOOLTIP="${TOOLTIP}
 
 Air Quality:\t${AIR_QUALITY}   <small>( ${AIR_QUALITY_TEXT} )</small>
-Humidity:\t${HUMIDITY}
-Pressure:\t${PRESSURE}
-Visibility:\t${VISIBILITY}
+Humidity:\t\t${HUMIDITY}
+Pressure:\t\t${PRESSURE}
+Visibility:\t\t${VISIBILITY}
 Wind:\t\t${WIND}
 
-Sunrise:\t${SUNRISE}
-Sunset:\t${SUNSET}
+Sunrise:\t\t${SUNRISE}
+Sunset:\t\t${SUNSET}
 
 Moon Phase:\t${MOON_PHASE}
 $LINE"
@@ -522,4 +526,3 @@ echo "<iconclick>exo-open $WEB_URL</iconclick>"
 echo "<txt>${TEMPERATURE_ROUNDED} °C  </txt>"
 echo -e "<tool>${TOOLTIP}</tool>"
 echo "<css>.genmon_imagebutton image {-gtk-icon-transform: scale(1.4);}</css>"
-
