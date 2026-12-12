@@ -9,10 +9,10 @@
 CITY="Whitby, Ontario"
 LAT="43.898"
 LON="-78.939"
-MOONPHASE_REF_DATE="Jan 21 2023"
-MOONPHASE_REF_PERCENT=0
 
 # --- Support Functions -----------------------------------------------
+
+MOONPHASE_REF_EPOCH=1674334380   # new moon, 2023-01-21 20:53 UTC
 
 # literal tab and newline for building the tooltip
 TAB=$(printf '\t')
@@ -52,17 +52,6 @@ to_24h() {
         if (ampm == "am" && h == 12) h = 0;
         printf "%02d:%02d\n", h, m;
     }'
-}
-
-# platform-specific date command wrapper for parsing dates
-parse_date_to_epoch() {
-    if [ "$OS_TYPE" = "linux" ]; then
-        date --date "$1" +%s 2>/dev/null
-    else
-        date -j -f "%b %d %Y" "$1" +%s 2>/dev/null || \
-        date -j -f "%Y-%m-%d %H:%M" "$1" +%s 2>/dev/null || \
-        date -j -f "%H:%M" "$1" +%s 2>/dev/null
-    fi
 }
 
 # platform-specific date command for formatting time
@@ -175,10 +164,8 @@ get_feels_like() {
 
 # function to calculate moon phase (0-99, percent through synodic month)
 calculate_moon_phase() {
-    _ref=$(parse_date_to_epoch "$MOONPHASE_REF_DATE")
-    [ -z "$_ref" ] && return
     _now=$(date +%s)
-    _centi=$(( 100 * (_now - _ref) / 2551443 ))
+    _centi=$(( 100 * (_now - MOONPHASE_REF_EPOCH) / 2551443 ))
     echo $(( (_centi + MOONPHASE_REF_PERCENT) % 100 ))
 }
 
