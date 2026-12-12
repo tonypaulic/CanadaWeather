@@ -9,7 +9,7 @@
 DEFAULT_LAT="43.898"	# home/fallback location latitude
 DEFAULT_LON="-78.939"	# home/fallback location longitude
 AUTO_LOCATE=1			# 0 = use LAT/LON above, 1 = IP autolocate
-LOC_MAX_AGE=1800		# seconds to cache the IP lookup
+LOC_MAX_AGE=1800		# seconds to cache the IP lookup so we don't hammer
 
 # --- Constants ---------------------------------------------------------------
 
