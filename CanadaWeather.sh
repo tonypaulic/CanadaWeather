@@ -4,23 +4,25 @@
 # Requires: xfce4-genmon-plugin curl
 # POSIX sh; works on Linux (GNU) and BSD systems
 
-# --- Settings --------------------------------------------------------
+# --- Settings ----------------------------------------------------------------
 
+# change these for your location
 CITY="Whitby, Ontario"
 LAT="43.898"
 LON="-78.939"
 
-# --- Support Functions -----------------------------------------------
+# --- Constants ---------------------------------------------------------------
 
-MOONPHASE_REF_EPOCH=1674334380   # new moon, 2023-01-21 20:53 UTC
+# new moon reference point for moonphase calculations (2023-01-21 20:53 UTC)
+MOONPHASE_REF_EPOCH=1674334380   
 
-# literal tab and newline for building the tooltip
+# literal tab, newline and separator for building the tooltip
 TAB=$(printf '\t')
 NL='
 '
-
-# a straight line separator
 LINE=$(printf '<u>%140s</u>' "")
+
+# --- Support Functions -------------------------------------------------------
 
 # detect OS type for platform-specific commands
 detect_os() {
@@ -42,7 +44,7 @@ first_match() {
     RE=$1 awk 'match($0, ENVIRON["RE"]) { print substr($0, RSTART, RLENGTH); exit }'
 }
 
-# convert "7:29 am" / "4:41 PM" to "07:29" / "16:41"
+# convert time to 24hr clock (7:29 am / 4:41 PM to 07:29 / 16:41)
 to_24h() {
     printf '%s\n' "$1" | awk '{
         split($1, t, ":");
@@ -66,27 +68,27 @@ format_time() {
 # function to convert Environment Canada icon code to weather icon name
 convert_to_icon() {
     case $1 in
-        00|01|30|31)  # Clear/Sunny
+        00|01|30|31)  # clear/sunny
             if [ "$2" = "true" ]; then echo "weather-clear-night"; else echo "weather-clear"; fi ;;
-        02|03|04|32|33|34)  # Partly cloudy / A mix of sun and cloud
+        02|03|04|32|33|34)  # partly cloudy / a mix of sun and cloud
             if [ "$2" = "true" ]; then echo "weather-few-clouds-night"; else echo "weather-few-clouds"; fi ;;
-        10)  # Cloudy
+        10)  # cloudy
             echo "weather-overcast" ;;
-        05|06|28)  # Mainly cloudy / Increasing cloud
+        05|06|28)  # mainly cloudy / increasing cloud
             echo "weather-clouds" ;;
-        08|12|13|39)  # Rain / Drizzle / Showers
+        08|12|13|39)  # rain / drizzle / showers
             echo "weather-showers" ;;
-        09)  # Thunderstorms
+        09)  # thunderstorms
             echo "weather-storm" ;;
-        15|16|17|18|26|27)  # Snow / Flurries / Ice pellets
+        15|16|17|18|26|27)  # snow / flurries / ice pellets
             echo "weather-snow" ;;
-        07|11|14|19|20|21)  # Freezing rain / Rain and snow / Rain showers or flurries
+        07|11|14|19|20|21)  # freezing rain / rain and snow / rain showers or flurries
             echo "weather-showers-scattered" ;;
-        22|23|24|25|44|45|46|47|48)  # Haze / Smoke / Fog
+        22|23|24|25|44|45|46|47|48)  # haze / smoke / fog
             echo "weather-fog" ;;
-        40|43)  # Windy, blowing
+        40|43)  # windy, blowing
             echo "weather-windy" ;;
-        *)  # Default
+        *)  # default
             echo "weather-severe-alert" ;;
     esac
 }
@@ -166,7 +168,7 @@ get_feels_like() {
 calculate_moon_phase() {
     _now=$(date +%s)
     _centi=$(( 100 * (_now - MOONPHASE_REF_EPOCH) / 2551443 ))
-    echo $(( (_centi + MOONPHASE_REF_PERCENT) % 100 ))
+    echo $(( _centi % 100 ))
 }
 
 # function to convert moon phase percent to descriptive text
@@ -210,7 +212,7 @@ http_get() {
     fi
 }
 
-# --- Get the data ---------------------------------------------------
+# --- Get the data ------------------------------------------------------------
 
 # fetch each source once
 XML_URL="https://weather.gc.ca/rss/weather/${LAT}_${LON}_e.xml"
@@ -225,7 +227,7 @@ RAW_SUNSET=$(printf '%s\n' "$PAGE_HTML" | \
     first_match 'Sunset:</dt><dd[^>]*>[0-9]+:[0-9]+' | sed 's/.*>//')
 SUNRISE=$(format_time "$RAW_SUNRISE")
 SUNSET=$(format_time "$RAW_SUNSET")
-
+      
 # moon phase
 MOON_PCT=$(calculate_moon_phase)
 if [ -n "$MOON_PCT" ]; then
@@ -379,7 +381,7 @@ TOOLTIP="${TOOLTIP}
 <small><i>Observed at: ${OBSERVED_AT}
 Source: Environment and Climate Change Canada (weather.gc.ca)</i></small>"
 
-# --- Show it --------------------------------------------------------
+# --- Show it  ----------------------------------------------------------------
 
 printf '<icon>%s</icon>' "$ICON"
 printf '<iconclick>%s</iconclick>' "exo-open $WEB_URL"
