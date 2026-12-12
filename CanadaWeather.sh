@@ -32,7 +32,6 @@ detect_os() {
         *)                                 echo "unknown" ;;
     esac
 }
-OS_TYPE=$(detect_os)
 
 # float comparison: fcmp "1.5 < 2" returns 0 (true) or 1 (false)
 fcmp() {
@@ -251,6 +250,9 @@ get_location() {
 }
 
 # --- Get the data ------------------------------------------------------------
+
+# get the OS
+OS_TYPE=$(detect_os)
 
 # fetch each source once
 get_location
