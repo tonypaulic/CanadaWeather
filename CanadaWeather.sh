@@ -207,14 +207,29 @@ get_moon_phase_name() {
         "$_name" "$_col" "$_illum"
 }
 
+# fetch a URL to stdout using whatever client is available
+http_get() {
+    if command -v curl >/dev/null 2>&1; then      # if curl exists, use it
+        curl -s "$1"
+    elif command -v fetch >/dev/null 2>&1; then   # FreeBSD base
+        fetch -qo - "$1"
+    elif command -v wget >/dev/null 2>&1; then    # Linux, BusyBox
+        wget -qO - "$1"
+    elif command -v ftp >/dev/null 2>&1; then     # OpenBSD / NetBSD base
+        ftp -V -o - "$1" 2>/dev/null
+    else
+        echo "http_get: no HTTP client found" >&2
+        return 1
+    fi
+}
+
 # --- Get the data ---------------------------------------------------
 
+# fetch each source once
 XML_URL="https://weather.gc.ca/rss/weather/${LAT}_${LON}_e.xml"
 WEB_URL="https://weather.gc.ca/en/location/index.html?coords=${LAT},${LON}"
-
-# fetch each source once
-PAGE_HTML=$(curl -s "$WEB_URL")
-FORECAST_XML=$(curl -s "$XML_URL")
+PAGE_HTML=$(http_get "$WEB_URL")
+FORECAST_XML=$(http_get "$XML_URL")
 
 # sunrise and sunset (needed for nighttime detection)
 RAW_SUNRISE=$(printf '%s\n' "$PAGE_HTML" | \
