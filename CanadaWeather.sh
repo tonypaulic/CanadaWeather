@@ -329,11 +329,9 @@ WIND_CHILL=$(get_field "Wind Chill")
 DEWPOINT=$(get_field "Dewpoint" "\&deg;C")
 WIND=$(get_field "Wind")
 AIR_QUALITY=$(get_field "Air Quality Health Index")
-
 PRESSURE=$(printf '%s\n' "$SUMMARY" | \
   sed -n 's/.*<b>Pressure\( \/ Tendency\)\{0,1\}:<\/b> \([^<]*\)<br\/>.*/\2/p' | \
   sed 's/^[[:space:]]*//;s/[[:space:]]*$//')
-
 TEMPERATURE_ROUNDED=$(awk -v t="$TEMPERATURE" \
   'BEGIN { print int(t + (t >= 0 ? 0.5 : -0.5)) + 0 }')
 
