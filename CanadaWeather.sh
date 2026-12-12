@@ -64,7 +64,7 @@ format_time() {
 }
 
 # function to convert Environment Canada icon code to weather icon name
-convert_to_linux_icon() {
+convert_to_icon() {
     case $1 in
         00|01|30|31)  # Clear/Sunny
             if [ "$2" = "true" ]; then echo "weather-clear-night"; else echo "weather-clear"; fi ;;
@@ -316,7 +316,7 @@ WEATHER_ICON=$(printf '%s\n' "$PAGE_HTML" | \
 
 # convert to icon name using actual sunrise/sunset times
 NIGHT_CHECK=$(is_nighttime "$SUNRISE" "$SUNSET")
-LINUX_ICON=$(convert_to_linux_icon "$WEATHER_ICON" "$NIGHT_CHECK")
+LINUX_ICON=$(convert_to_icon "$WEATHER_ICON" "$NIGHT_CHECK")
 
 # extract all forecast titles and summaries
 ALL_FORECASTS=$(printf '%s\n' "$FORECAST_XML" | tr -d '\n' | \
