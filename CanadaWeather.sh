@@ -249,6 +249,13 @@ get_location() {
     fi
 }
 
+# extracts one field from the summary: get_field "current condition"
+get_field() {
+    printf '%s\n' "$SUMMARY" | \
+      sed -n "s/.*<b>$1:<\/b>[[:space:]]*\([^<]*\)$2<br\/>.*/\1/p" | \
+      sed 's/^[[:space:]]*//;s/[[:space:]]*$//'
+}
+
 # --- Get the data ------------------------------------------------------------
 
 # get the OS
@@ -312,13 +319,7 @@ SUMMARY=$(printf '%s\n' "$CURRENT_CONDITIONS" | \
   tr '\n' ' ' | \
   sed 's/.*<!\[CDATA\[\(.*\)\]\]>.*/\1/')
 
-# extract one field from the summary: get_field "Label" [suffix-to-strip]
-get_field() {
-    printf '%s\n' "$SUMMARY" | \
-      sed -n "s/.*<b>$1:<\/b>[[:space:]]*\([^<]*\)$2<br\/>.*/\1/p" | \
-      sed 's/^[[:space:]]*//;s/[[:space:]]*$//'
-}
-
+# extract current conditions
 OBSERVED_AT=$(get_field "Observed at")
 CONDITION=$(get_field "Condition")
 TEMPERATURE=$(get_field "Temperature" "\&deg;C")
