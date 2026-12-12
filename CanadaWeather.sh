@@ -9,7 +9,7 @@
 
 DEFAULT_LAT="43.898"	# home/fallback location latitude
 DEFAULT_LON="-78.939"	# home/fallback location longitude
-AUTO_LOCATE=1			# 0 = use LAT/LON above, 1 = IP autolocate
+AUTO_LOCATE=0			# 0 = use LAT/LON above, 1 = IP autolocate
 LOC_MAX_AGE=1800		# seconds to cache the IP lookup so we don't hammer
 
 # --- Constants ---------------------------------------------------------------
@@ -39,7 +39,7 @@ fcmp() {
     awk "BEGIN { exit !($1) }" </dev/null 2>/dev/null
 }
 
-# print the first substring on stdin matching an ERE (insteead of grep -o | head -n 1)
+# print the first substring on stdin matching an ERE (instead of grep -o | head -n 1)
 first_match() {
     RE=$1 awk 'match($0, ENVIRON["RE"]) { print substr($0, RSTART, RLENGTH); exit }'
 }
