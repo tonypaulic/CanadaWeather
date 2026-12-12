@@ -68,27 +68,27 @@ format_time() {
 # function to convert Environment Canada icon code to weather icon name
 convert_to_icon() {
     case $1 in
-        00|01|30|31)  # clear/sunny
+        00|01|30|31)  				# clear/sunny
             if [ "$2" = "true" ]; then echo "weather-clear-night"; else echo "weather-clear"; fi ;;
-        02|03|04|32|33|34)  # partly cloudy / a mix of sun and cloud
+        02|03|04|32|33|34)  		# partly cloudy / a mix of sun and cloud
             if [ "$2" = "true" ]; then echo "weather-few-clouds-night"; else echo "weather-few-clouds"; fi ;;
-        10)  # cloudy
+        10)  						# cloudy
             echo "weather-overcast" ;;
-        05|06|28)  # mainly cloudy / increasing cloud
+        05|06|28)  					# mainly cloudy / increasing cloud
             echo "weather-clouds" ;;
-        08|12|13|39)  # rain / drizzle / showers
+        08|12|13|39)  				# rain / drizzle / showers
             echo "weather-showers" ;;
-        09)  # thunderstorms
+        09)  						# thunderstorms
             echo "weather-storm" ;;
-        15|16|17|18|26|27)  # snow / flurries / ice pellets
+        15|16|17|18|26|27)  		# snow / flurries / ice pellets
             echo "weather-snow" ;;
-        07|11|14|19|20|21)  # freezing rain / rain and snow / rain showers or flurries
+        07|11|14|19|20|21)  		# freezing rain / rain and snow / rain showers or flurries
             echo "weather-showers-scattered" ;;
-        22|23|24|25|44|45|46|47|48)  # haze / smoke / fog
+        22|23|24|25|44|45|46|47|48)	# haze / smoke / fog
             echo "weather-fog" ;;
-        40|43)  # windy, blowing
+        40|43)  					# windy, blowing
             echo "weather-windy" ;;
-        *)  # default
+        *)  						# default
             echo "weather-severe-alert" ;;
     esac
 }
@@ -99,6 +99,7 @@ is_nighttime() {
     _rise=$(to_24h "$1")
     _set=$(to_24h "$2")
 
+	# separate paths for linux and BSD
     if [ "$OS_TYPE" = "linux" ]; then
         _today=$(date +%Y-%m-%d)
         _rise_s=$(date -d "$_today $_rise" +%s 2>/dev/null)
@@ -116,6 +117,7 @@ is_nighttime() {
         return
     fi
 
+	# return true (nighttime) or false
     if [ "$_now" -lt "$_rise_s" ] || [ "$_now" -gt "$_set_s" ]; then
         echo "true"
     else
@@ -164,7 +166,7 @@ get_feels_like() {
     fi
 }
 
-# function to calculate moon phase (0-99, percent through synodic month)
+# function to calculate moon phase (0-99) percent through synodic month
 calculate_moon_phase() {
     _now=$(date +%s)
     _centi=$(( 100 * (_now - MOONPHASE_REF_EPOCH) / 2551443 ))
@@ -217,8 +219,9 @@ get_location() {
     LAT=$DEFAULT_LAT
     LON=$DEFAULT_LON
 	LOC_SOURCE="default"
-    [ "$AUTO_LOCATE" = 1 ] || return
+    [ "$AUTO_LOCATE" = 1 ] || return			# no IP lookup if not enabled
 
+	# use cached ipinfo if it exists
     _cache="${XDG_CACHE_HOME:-$HOME/.cache}/canadaweather.loc"
     _now=$(date +%s)
     if [ -r "$_cache" ]; then
@@ -262,7 +265,7 @@ get_field() {
 # get the OS
 OS_TYPE=$(detect_os)
 
-# fetch each source once
+# fetch each source
 get_location
 XML_URL="https://weather.gc.ca/rss/weather/${LAT}_${LON}_e.xml"
 WEB_URL="https://weather.gc.ca/en/location/index.html?coords=${LAT},${LON}"
@@ -287,7 +290,7 @@ else
     MOON_PHASE=""
 fi
 
-# get the active watches and warnings, colour code the output strings
+# extract active watches and warnings, colour code the output strings
 WATCHES_ALERTS_TITLE=$(printf '%s\n' "$FORECAST_XML" | awk -F'[<>]' '
 /entry/ {
     getline;
@@ -393,7 +396,7 @@ while [ "$count" -lt 5 ] && [ "$line_num" -le 20 ]; do
     line_num=$((line_num + 1))
 done
 
-# build the tooltip (may need to adjust the number of ${TAB}s to fit font)
+# build the tooltip (may need to adjust the number of ${TAB}s to align for font)
 TOOLTIP="<big><b>${CITY}:${TAB}  ${TEMPERATURE} °C and ${CONDITION}</b></big>
 
 Feels Like:${TAB}${FEELS_LIKE}
