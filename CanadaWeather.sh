@@ -1,6 +1,7 @@
 #!/bin/sh
 #
 # Genmon weather script to fetch Canadian weather data from weather.gc.ca
+#	uses ipinfo.io if AUTO_LOCATE enabled
 # Requires: xfce4-genmon-plugin curl
 # POSIX sh; works on Linux (GNU) and BSD systems
 
