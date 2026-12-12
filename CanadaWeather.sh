@@ -6,10 +6,10 @@
 
 # --- Settings ----------------------------------------------------------------
 
-# change these for your location
-CITY="Whitby, Ontario"
-LAT="43.898"
-LON="-78.939"
+DEFAULT_LAT="43.898"	# home/fallback location latitude
+DEFAULT_LON="-78.939"	# home/fallback location longitude
+AUTO_LOCATE=1			# 0 = use LAT/LON above, 1 = IP autolocate
+LOC_MAX_AGE=1800		# seconds to cache the IP lookup
 
 # --- Constants ---------------------------------------------------------------
 
@@ -212,13 +212,54 @@ http_get() {
     fi
 }
 
+# if AUTO_LOCATE, set LAT/LON from IP geolocation (fallcack = stale cache, then defaults)
+get_location() {
+    LAT=$DEFAULT_LAT
+    LON=$DEFAULT_LON
+	LOC_SOURCE="default"
+    [ "$AUTO_LOCATE" = 1 ] || return
+
+    _cache="${XDG_CACHE_HOME:-$HOME/.cache}/canadaweather.loc"
+    _now=$(date +%s)
+    if [ -r "$_cache" ]; then
+        read -r _ts _lat _lon < "$_cache"
+        case $_ts in
+            ''|*[!0-9]*) ;;                     # corrupt cache, ignore
+            *)
+                LAT=$_lat; LON=$_lon
+				LOC_SOURCE="cached ipinfo (stale)"
+                if [ $(( _now - _ts )) -lt "$LOC_MAX_AGE" ]; then
+                    LOC_SOURCE="cached ipinfo"
+                    return
+                fi
+                ;;
+        esac
+    fi
+
+	# use ipinfo.io to geolocate based on IP
+    _json=$(http_get "https://ipinfo.io/json")
+    _country=$(printf '%s\n' "$_json" | sed -n 's/.*"country":[[:space:]]*"\([^"]*\)".*/\1/p')
+    _loc=$(printf '%s\n' "$_json" | sed -n 's/.*"loc":[[:space:]]*"\([^",]*,[^"]*\)".*/\1/p')
+
+	# only works in Canada
+    if [ "$_country" = "CA" ] && [ -n "$_loc" ]; then
+        LAT=${_loc%,*}
+        LON=${_loc#*,}
+        LOC_SOURCE="ipinfo"
+        mkdir -p "${_cache%/*}" && printf '%s %s %s\n' "$_now" "$LAT" "$LON" > "$_cache"
+    fi
+}
+
 # --- Get the data ------------------------------------------------------------
 
 # fetch each source once
+get_location
 XML_URL="https://weather.gc.ca/rss/weather/${LAT}_${LON}_e.xml"
 WEB_URL="https://weather.gc.ca/en/location/index.html?coords=${LAT},${LON}"
 PAGE_HTML=$(http_get "$WEB_URL")
 FORECAST_XML=$(http_get "$XML_URL")
+CITY=$(printf '%s\n' "$FORECAST_XML" | first_match '<title>[^<]*' | \
+    sed 's/<title>//; s/ - Weather - Environment Canada$//')
 
 # sunrise and sunset (needed for nighttime detection)
 RAW_SUNRISE=$(printf '%s\n' "$PAGE_HTML" | \
@@ -379,6 +420,7 @@ fi
 
 TOOLTIP="${TOOLTIP}
 <small><i>Observed at: ${OBSERVED_AT}
+Location: ${LAT}, ${LON} (${LOC_SOURCE})
 Source: Environment and Climate Change Canada (weather.gc.ca)</i></small>"
 
 # --- Show it  ----------------------------------------------------------------
