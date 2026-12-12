@@ -316,7 +316,7 @@ WEATHER_ICON=$(printf '%s\n' "$PAGE_HTML" | \
 
 # convert to icon name using actual sunrise/sunset times
 NIGHT_CHECK=$(is_nighttime "$SUNRISE" "$SUNSET")
-LINUX_ICON=$(convert_to_icon "$WEATHER_ICON" "$NIGHT_CHECK")
+ICON=$(convert_to_icon "$WEATHER_ICON" "$NIGHT_CHECK")
 
 # extract all forecast titles and summaries
 ALL_FORECASTS=$(printf '%s\n' "$FORECAST_XML" | tr -d '\n' | \
@@ -381,7 +381,7 @@ Source: Environment and Climate Change Canada (weather.gc.ca)</i></small>"
 
 # --- Show it --------------------------------------------------------
 
-printf '<icon>%s</icon>' "$LINUX_ICON"
+printf '<icon>%s</icon>' "$ICON"
 printf '<iconclick>%s</iconclick>' "exo-open $WEB_URL"
 printf '<txt>%s</txt>' "${TEMPERATURE_ROUNDED} °C  "
 printf '<tool>%s</tool>' "$TOOLTIP"
