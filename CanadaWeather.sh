@@ -9,7 +9,7 @@
 
 DEFAULT_LAT="43.898"	# home/fallback location latitude
 DEFAULT_LON="-78.939"	# home/fallback location longitude
-AUTO_LOCATE=0			# 0 = use LAT/LON above, 1 = IP autolocate
+AUTO_LOCATE=1			# 0 = use LAT/LON above, 1 = IP autolocate
 LOC_MAX_AGE=1800		# seconds to cache the IP lookup so we don't hammer
 
 # --- Constants ---------------------------------------------------------------
@@ -399,18 +399,18 @@ done
 # build the tooltip (may need to adjust the number of ${TAB}s to align for font)
 TOOLTIP="<big><b>${CITY}:${TAB}  ${TEMPERATURE} °C and ${CONDITION}</b></big>
 
-Feels Like:${TAB}${FEELS_LIKE}
+Feels Like:${TAB}${TAB}${FEELS_LIKE}
 
-Air Quality:${TAB}${AIR_QUALITY}   <small>( ${AIR_QUALITY_TEXT} )</small>
+Air Quality:${TAB}${TAB}${AIR_QUALITY}   <small>( ${AIR_QUALITY_TEXT} )</small>
 Humidity:${TAB}${TAB}${HUMIDITY}
 Pressure:${TAB}${TAB}${PRESSURE}
 Visibility:${TAB}${TAB}${VISIBILITY}
-Wind:${TAB}${TAB}${WIND}
+Wind:${TAB}${TAB}${TAB}${WIND}
 
 Sunrise:${TAB}${TAB}${SUNRISE}
 Sunset:${TAB}${TAB}${SUNSET}
 
-Moon Phase:${TAB}${MOON_PHASE}
+Moon Phase:${TAB}${TAB}${MOON_PHASE}
 ${LINE}
 
 ${DAY_FORECASTS}
@@ -432,7 +432,7 @@ Source: Environment and Climate Change Canada (weather.gc.ca)</i></small>"
 
 printf '<icon>%s</icon>' "$ICON"
 printf '<iconclick>%s</iconclick>' "exo-open $WEB_URL"
-printf '<txt>%s</txt>' "${TEMPERATURE_ROUNDED} °C  "
+printf '<txt>%s</txt>' " ${TEMPERATURE_ROUNDED} °C  "
 printf '<tool>%s</tool>' "$TOOLTIP"
 printf '<css>%s</css>' ".genmon_imagebutton image {-gtk-icon-transform: scale(1.4);}"
 
